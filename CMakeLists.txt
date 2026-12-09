@@ -18,7 +18,7 @@ if(ENABLE_TSAN)
   add_link_options(-fsanitize=thread)
 endif()
 
-add_library(metrics src/logger.cpp)
+add_library(metrics src/logger.cpp src/proc.cpp)
 target_include_directories(metrics PUBLIC include)
 find_package(Threads REQUIRED)
 target_link_libraries(metrics PUBLIC Threads::Threads)
@@ -36,7 +36,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(googletest)
 
 enable_testing()
-add_executable(tests tests/test_logger.cpp tests/test_ring_buffer.cpp)
+add_executable(tests tests/test_logger.cpp tests/test_ring_buffer.cpp tests/test_proc.cpp)
 target_link_libraries(tests PRIVATE metrics GTest::gtest_main)
 include(GoogleTest)
 gtest_discover_tests(tests)

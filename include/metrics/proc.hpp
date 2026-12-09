@@ -1,0 +1,29 @@
+#pragma once
+#include <cstdint>
+#include <optional>
+#include <string_view>
+
+namespace metrics {
+
+struct CpuTimes {
+    std::uint64_t user = 0;
+    std::uint64_t nice = 0;
+    std::uint64_t system = 0;
+    std::uint64_t idle = 0;
+    std::uint64_t iowait = 0;
+    std::uint64_t irq = 0;
+    std::uint64_t softirq = 0;
+    std::uint64_t steal = 0;
+
+    std::uint64_t total()const {
+        return user + nice + system + idle + iowait + irq + softirq + steal;
+    }
+    std::uint64_t idle_total() const { 
+        return idle + iowait;
+    }
+};
+
+// Parses a line like "cpu  1483 0 243 12557 63 0 12 21 0 0"
+std::optional<CpuTimes> parse_cpu_line(std::string_view line);
+
+} // namespace metrics

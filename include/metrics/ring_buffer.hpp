@@ -70,7 +70,7 @@ std::vector<T> RingBuffer<T>::snapshot() const {
     result.reserve(count_);
 
     const std::size_t cap = data_.size();
-    const std::size_t start = (head_ + cap - count_) % cap;
+    const std::size_t start = (head_ + cap - count_) % cap; // Calculate the oldest elements index using modular arithmetic
 
     for (std::size_t i = 0; i < count_; ++i) {
         result.push_back(data_[(start + i) % cap]);

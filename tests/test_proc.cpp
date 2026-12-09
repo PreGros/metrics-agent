@@ -1,0 +1,36 @@
+#include <gtest/gtest.h>
+
+#include "metrics/proc.hpp"
+
+using namespace metrics;
+
+TEST(ParseCpuLine, ParsesModernKernelLine) {
+    auto t = parse_cpu_line("cpu  1483 0 243 12557 63 0 12 21 0 0");
+    ASSERT_TRUE(t.has_value());
+    EXPECT_EQ(t->user, 1483u);
+    EXPECT_EQ(t->system, 243u);
+    EXPECT_EQ(t->idle, 12557u);
+    EXPECT_EQ(t->iowait, 63u);
+    EXPECT_EQ(t->steal, 21u);
+    EXPECT_EQ(t->total(), 1483u + 243u + 12557u + 63u + 12u + 21u);
+    EXPECT_EQ(t->idle_total(), 12557u + 63u);
+}
+
+TEST(ParseCpuLine, AcceptsOldKernelWithFourFields) {
+    auto t = parse_cpu_line("cpu 10 20 30 40");
+    ASSERT_TRUE(t.has_value());
+    EXPECT_EQ(t->idle, 40u);
+    EXPECT_EQ(t->iowait, 0u);   // not present -> stays 0 thanks to "= 0"
+}
+
+TEST(ParseCpuLine, RejectsPerCoreLine) {
+    EXPECT_FALSE(parse_cpu_line("cpu0 402 0 109 6615 39 0 3 10 0 0").has_value());
+}
+
+TEST(ParseCpuLine, RejectsGarbage) {
+    EXPECT_FALSE(parse_cpu_line("").has_value());
+    EXPECT_FALSE(parse_cpu_line("intr 12345").has_value());
+    EXPECT_FALSE(parse_cpu_line("cpu  1 2 abc 4").has_value());
+    EXPECT_FALSE(parse_cpu_line("cpu  1 2 3").has_value());
+    EXPECT_FALSE(parse_cpu_line("cpu  -1 2 3 4").has_value());
+}
