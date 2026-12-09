@@ -34,3 +34,28 @@ TEST(ParseCpuLine, RejectsGarbage) {
     EXPECT_FALSE(parse_cpu_line("cpu  1 2 3").has_value());
     EXPECT_FALSE(parse_cpu_line("cpu  -1 2 3 4").has_value());
 }
+
+TEST(CpuUsage, HalfBusy) {
+    CpuTimes prev{100, 0, 0, 100, 0, 0, 0, 0};
+    CpuTimes cur{150, 0, 0, 150, 0, 0, 0, 0};  // +50 busy, +50 idle
+    EXPECT_DOUBLE_EQ(cpu_usage_percent(prev, cur), 50.0);
+}
+
+TEST(CpuUsage, IowaitCountsAsIdle) {
+    CpuTimes prev{};
+    CpuTimes cur{};
+    cur.user = 25;
+    cur.iowait = 75;
+    EXPECT_DOUBLE_EQ(cpu_usage_percent(prev, cur), 25.0);
+}
+
+TEST(CpuUsage, NoChangeIsZero) {
+    CpuTimes t{1, 2, 3, 4, 5, 6, 7, 8};
+    EXPECT_DOUBLE_EQ(cpu_usage_percent(t, t), 0.0);
+}
+
+TEST(CpuUsage, CountersGoingBackwardsIsZero) {
+    CpuTimes prev{1000, 0, 0, 1000, 0, 0, 0, 0};
+    CpuTimes cur{10, 0, 0, 10, 0, 0, 0, 0};
+    EXPECT_DOUBLE_EQ(cpu_usage_percent(prev, cur), 0.0);
+}

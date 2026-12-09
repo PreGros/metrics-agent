@@ -49,4 +49,19 @@ std::optional<CpuTimes> parse_cpu_line(std::string_view line) {
     return t;
 }
 
+double cpu_usage_percent(const CpuTimes& prev, const CpuTimes& cur) {
+    const std::uint64_t prev_total = prev.total();
+    const std::uint64_t cur_total = cur.total();
+    if (cur_total <= prev_total) return 0.0; // no time passed or counter reset
+
+    const std::uint64_t total_delta = cur_total - prev_total;
+    const std::uint64_t prev_idle = prev.idle_total();
+    const std::uint64_t cur_idle = cur.idle_total();
+    const std::uint64_t idle_delta = cur_idle > prev_idle ? cur_idle - prev_idle : 0;
+
+    if (idle_delta >= total_delta) return 0.0;
+    return 100.0 * static_cast<double>(total_delta - idle_delta) /
+        static_cast<double>(total_delta);
+}
+
 } // namespace metrics

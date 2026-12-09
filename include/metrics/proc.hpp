@@ -26,4 +26,7 @@ struct CpuTimes {
 // Parses a line like "cpu  1483 0 243 12557 63 0 12 21 0 0"
 std::optional<CpuTimes> parse_cpu_line(std::string_view line);
 
+// CPU usage in percent between two samples, 0..100
+double cpu_usage_percent(const CpuTimes& prev, const CpuTimes& cur);
+
 } // namespace metrics
