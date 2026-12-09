@@ -64,4 +64,29 @@ double cpu_usage_percent(const CpuTimes& prev, const CpuTimes& cur) {
         static_cast<double>(total_delta);
 }
 
+std::optional<MemInfo> parse_meminfo(std::istream& in) {
+    MemInfo info;
+    bool has_total = false;
+    bool has_available = false;
+
+    std::string line;
+    while (std::getline(in, line) && !(has_total && has_available)) { // stops early once both values are found
+        std::string_view view = line; // only valid while line holds this content, no copy
+        std::size_t colon = view.find(':');
+        if (colon == std::string_view::npos) continue;
+
+        std::string_view key = view.substr(0, colon);
+        std::string_view rest = view.substr(colon + 1);
+
+        if (key == "MemTotal") {
+            has_total = next_u64(rest, info.total_kb);
+        } else if (key == "MemAvailable") {
+            has_available = next_u64(rest, info.available_kb);
+        }
+    }
+
+    if (!has_total || !has_available) return std::nullopt;
+    return info;
+}
+
 } // namespace metrics

@@ -59,3 +59,26 @@ TEST(CpuUsage, CountersGoingBackwardsIsZero) {
     CpuTimes cur{10, 0, 0, 10, 0, 0, 0, 0};
     EXPECT_DOUBLE_EQ(cpu_usage_percent(prev, cur), 0.0);
 }
+
+TEST(ParseMeminfo, ReadsTotalAndAvailable) {
+    std::istringstream in(
+        "MemTotal:        8216304 kB\n"
+        "MemFree:         7944272 kB\n"
+        "MemAvailable:    7900452 kB\n"
+        "Buffers:            1234 kB\n");
+    auto m = parse_meminfo(in);
+    ASSERT_TRUE(m.has_value());
+    EXPECT_EQ(m->total_kb, 8216304u);
+    EXPECT_EQ(m->available_kb, 7900452u);
+    EXPECT_EQ(m->used_kb(), 8216304u - 7900452u);
+}
+
+TEST(ParseMeminfo, MissingAvailableFails) {
+    std::istringstream in("MemTotal: 100 kB\nMemFree: 50 kB\n");
+    EXPECT_FALSE(parse_meminfo(in).has_value());
+}
+
+TEST(ParseMeminfo, EmptyInputFails) {
+    std::istringstream in("");
+    EXPECT_FALSE(parse_meminfo(in).has_value());
+}
