@@ -3,6 +3,7 @@
 #include <optional>
 #include <string_view>
 #include <istream>
+#include <string>
 
 namespace metrics {
 
@@ -41,5 +42,9 @@ double cpu_usage_percent(const CpuTimes& prev, const CpuTimes& cur);
 
 // Reads /proc/meminfo-formatted text
 std::optional<MemInfo> parse_meminfo(std::istream& in);
+
+// Readers: thin wrappers around the parsers; path is injectable for tests
+std::optional<CpuTimes> read_cpu_times(const std::string& path = "/proc/stat");
+std::optional<MemInfo> read_meminfo(const std::string& path = "/proc/meminfo");
 
 } // namespace metrics

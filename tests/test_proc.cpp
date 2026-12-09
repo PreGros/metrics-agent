@@ -1,5 +1,9 @@
 #include <gtest/gtest.h>
 
+#include <cstdio>
+#include <fstream>
+#include <sstream>
+
 #include "metrics/proc.hpp"
 
 using namespace metrics;
@@ -81,4 +85,22 @@ TEST(ParseMeminfo, MissingAvailableFails) {
 TEST(ParseMeminfo, EmptyInputFails) {
     std::istringstream in("");
     EXPECT_FALSE(parse_meminfo(in).has_value());
+}
+
+TEST(Readers, MissingFileReturnsNullopt) {
+    EXPECT_FALSE(read_cpu_times("/nonexistent/stat").has_value());
+    EXPECT_FALSE(read_meminfo("/nonexistent/meminfo").has_value());
+}
+
+TEST(Readers, ReadsFromInjectedFile) {
+    const std::string path = ::testing::TempDir() + "fake_stat";
+    {
+        std::ofstream f(path);
+        f << "cpu  1 2 3 4 5 6 7 8 0 0\ncpu0 1 2 3 4 5 6 7 8 0 0\n";
+    }
+    auto t = read_cpu_times(path);
+    std::remove(path.c_str());
+
+    ASSERT_TRUE(t.has_value());
+    EXPECT_EQ(t->steal, 8u);
 }

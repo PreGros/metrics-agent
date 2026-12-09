@@ -1,5 +1,6 @@
 #include "metrics/proc.hpp"
 #include <charconv>
+#include <fstream>
 
 namespace metrics {
 
@@ -87,6 +88,21 @@ std::optional<MemInfo> parse_meminfo(std::istream& in) {
 
     if (!has_total || !has_available) return std::nullopt;
     return info;
+}
+
+std::optional<CpuTimes> read_cpu_times(const std::string& path) {
+    std::ifstream file(path);
+    if (!file) return std::nullopt;
+
+    std::string first_line;
+    if (!std::getline(file, first_line)) return std::nullopt;
+    return parse_cpu_line(first_line);
+}
+
+std::optional<MemInfo> read_meminfo(const std::string& path) {
+    std::ifstream file(path);
+    if (!file) return std::nullopt;
+    return parse_meminfo(file);
 }
 
 } // namespace metrics
