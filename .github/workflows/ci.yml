@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: gcc
+            cxx: g++
+            flags: ""
+          - name: clang-asan-ubsan
+            cxx: clang++
+            flags: "-DENABLE_ASAN=ON"
+          - name: clang-tsan
+            cxx: clang++
+            flags: "-DENABLE_TSAN=ON"
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Newer kernels use more ASLR randomness than sanitizers expect.
+      - name: Make sanitizers work on the runner kernel
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} ${{ matrix.flags }}
+
+      - name: Build
+        run: cmake --build build -j
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Smoke run
+        run: ./build/metricsd --interval-ms 200 --count 3

@@ -1,6 +1,8 @@
 # metrics-agent
 
-Lightweight C++17 metrics agent for Linux. It samples CPU and memory usage from `/proc`, keeps a bounded history in a ring buffer and logs a summary on shutdown. Unit-tested with GoogleTest, AddressSanitizer and UBSan builds available via CMake options.
+[![CI](https://github.com/PreGros/metrics-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/PreGros/metrics-agent/actions/workflows/ci.yml)
+
+Lightweight C++17 metrics agent for Linux. It samples CPU and memory usage from `/proc`, keeps a bounded history in a ring buffer and logs a summary on shutdown. Unit-tested with GoogleTest; GitHub Actions CI runs the tests with gcc, clang + ASan/UBSan and clang + TSan on every push.
 
 ## Build and run
 
